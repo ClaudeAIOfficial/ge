@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DogeGuide · Dogecoin help</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, plain-spoken support desk; calm, trustworthy, a little playful
+   IDEA: a help counter with a gold coin on it; the chat is the counter
+   PICTURE: the working chat window, with a large minted Ð coin in its empty state
+   COLOUR and TYPE: Dogecoin gold dominant, warm paper / night-brown support, safety red accent; Comic Neue titles, Nunito body
+   LAYOUT: slim header, topic rail left + chat right; stacks to chips + chat under 860px */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf7ec,#17120a);--panel:light-dark(#ffffff,#221a0e);--ink:light-dark(#2a2112,#f5ecd6);
+--soft:light-dark(#6f6450,#bfb294);--line:light-dark(#eadfc4,#3a2e1a);--gold:#c9a227;--gold2:#e7c34a;
+--goldInk:light-dark(#7a5d00,#f1cf5e);--bot:light-dark(#fff8e2,#2b2112);--me:light-dark(#2a2112,#e7c34a);--meInk:light-dark(#fff8e2,#1b1408);--red:#d6452b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.top{display:flex;align-items:center;gap:10px;padding:14px max(4vw,16px);background:var(--gold);color:#1b1408}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand h1{font:700 26px/1.05 "Comic Neue",Nunito,sans-serif;margin:0}
+.brand small{display:block;font-size:13px;font-weight:600;opacity:.8}
+.tbtn{white-space:nowrap;min-height:44px;padding:0 16px;border-radius:22px;border:2px solid #1b1408;background:transparent;font-weight:800;color:#1b1408}
+.tbtn.solid{background:#1b1408;color:var(--gold2)}
+.mode{font-size:13px;font-weight:800;padding:4px 10px;border-radius:12px;background:#fff6d6;color:#5a4400;white-space:nowrap}
+.wrap{flex:1;display:grid;grid-template-columns:270px minmax(0,1fr);gap:20px;padding:20px max(4vw,16px);max-width:1240px;width:100%;margin:0 auto}
+aside h2{font:700 18px/1.2 "Comic Neue",Nunito,sans-serif;margin:4px 0 10px}
+.topic{display:block;width:100%;text-align:left;min-height:44px;padding:10px 12px;margin-bottom:6px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:15px}
+.topic:hover{border-color:var(--gold)}
+.topic b{display:block;font-size:13px;color:var(--goldInk);font-weight:800}
+.chat{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:20px;height:max(520px,calc(100vh - 150px));overflow:hidden}
+.log{flex:1;overflow-y:auto;padding:22px clamp(14px,3vw,30px);display:flex;flex-direction:column;gap:14px;min-height:0}
+.empty{margin:auto;text-align:center;max-width:560px;padding:10px 0}
+.empty svg{width:clamp(130px,22vw,190px);height:auto}
+.empty h2{font:700 clamp(30px,4vw,44px)/1.05 "Comic Neue",Nunito,sans-serif;margin:10px 0 6px;text-wrap:balance}
+.empty p{color:var(--soft);margin:0 0 18px}
+.starters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.starters button{min-height:56px;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bot);font-weight:600;font-size:15px}
+.starters button:hover{border-color:var(--gold)}
+.msg{max-width:min(680px,92%);padding:12px 16px;border-radius:18px;overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;background:var(--me);color:var(--meInk);border-bottom-right-radius:6px;font-weight:600}
+.msg.bot{align-self:flex-start;background:var(--bot);border:1px solid var(--line);border-bottom-left-radius:6px}
+.msg.bot p{margin:0 0 8px}.msg.bot p:last-child{margin:0}
+.msg.bot ul,.msg.bot ol{margin:4px 0 8px;padding-left:22px}
+.msg.bot code{background:light-dark(#f3e7c2,#3a2c12);padding:1px 5px;border-radius:5px;font-size:14px}
+.msg.bot a{color:var(--goldInk);font-weight:700}
+.who{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:var(--goldInk);margin-bottom:4px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tag{font-size:13px;padding:2px 9px;border-radius:10px;background:light-dark(#f3e7c2,#3a2c12);color:var(--goldInk);font-weight:700}
+.acts{display:flex;gap:6px;margin-top:8px}
+.acts button{min-height:34px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:transparent;font-size:13px;font-weight:700;color:var(--soft)}
+.acts button.on{border-color:var(--gold);color:var(--goldInk)}
+.dots::after{content:"Sniffing through the docs…";color:var(--soft);font-style:italic}
+.err{border-color:var(--red)!important}
+.composer{display:flex;gap:10px;padding:12px;border-top:1px solid var(--line);align-items:flex-end}
+textarea{flex:1;resize:none;font:16px/1.4 Nunito,sans-serif;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);max-height:160px;min-height:46px}
+.send{min-width:88px;min-height:46px;border-radius:14px;border:0;background:var(--gold);color:#1b1408;font-weight:800}
+.send:disabled{opacity:.5;cursor:default}
+.foot{font-size:13px;color:var(--soft);text-align:center;padding:0 16px 16px}
+.foot b{color:var(--red)}
+.embed .top{padding:10px 14px}.embed .brand h1{font-size:22px}.embed aside,.embed .foot{display:none}.embed .wrap{display:flex;padding:0;gap:0;min-height:0}.embed .chat{flex:1;border:0;border-radius:0;min-height:0}.embed .chat{height:auto}.embed .tbtn{padding:0 12px}.embed body{height:100vh;overflow:hidden}.embed .starters{grid-template-columns:minmax(0,1fr)}
+.mode[hidden]{display:none}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}aside{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}aside h2{display:none}.topic{flex:none;width:auto;max-width:240px;margin:0}.chat{height:max(480px,calc(100vh - 240px))}}
+@media(max-width:560px){.starters{grid-template-columns:minmax(0,1fr)}.brand small{display:none}.brand h1{font-size:22px}.tbtn{padding:0 12px}.mode{display:none}.top{padding:12px 14px}}
+@media(prefers-reduced-motion:no-preference){.msg{animation:pop .22s ease-out}@keyframes pop{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg width="40" height="40" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#1b1408"/><circle cx="50" cy="50" r="38" fill="none" stroke="#e7c34a" stroke-width="4"/><text x="50" y="68" text-anchor="middle" font-family="Comic Neue,Nunito,sans-serif" font-weight="700" font-size="52" fill="#e7c34a">Ð</text></svg>
+    <div><h1>DogeGuide</h1><small>Dogecoin questions, answered</small></div>
+  </div>
+  <span class="mode" id="mode" hidden></span>
+  <button class="tbtn solid" id="newBtn">New chat</button>
+</header>
+
+<main class="wrap">
+  <aside id="topics" aria-label="Topics"><h2>Popular topics</h2></aside>
+  <section class="chat" aria-label="Chat">
+    <div class="log" id="log" aria-live="polite"></div>
+    <form class="composer" id="form">
+      <textarea id="q" rows="1" placeholder="Ask a Dogecoin question…" aria-label="Your question"></textarea>
+      <button class="send" id="sendBtn" type="submit">Send</button>
+    </form>
+  </section>
+</main>
+<p class="foot">DogeGuide is an AI assistant and can make mistakes; check important details at dogecoin.com. Not financial advice. <b>Never share your seed phrase with anyone, including support.</b></p>
+
+<template id="emptyTpl"><div class="empty">
+  <svg viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="g" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fbe7a1"/><stop offset=".55" stop-color="#e2bb3c"/><stop offset="1" stop-color="#a8821a"/></radialGradient></defs>
+  <ellipse cx="100" cy="186" rx="62" ry="9" fill="currentColor" opacity=".12"/>
+  <circle cx="100" cy="94" r="82" fill="#8a6a12"/><circle cx="100" cy="90" r="82" fill="url(#g)"/>
+  <circle cx="100" cy="90" r="66" fill="none" stroke="#fff3c4" stroke-width="3" opacity=".7"/>
+  <circle cx="100" cy="90" r="70" fill="none" stroke="#8a6a12" stroke-width="2" stroke-dasharray="3 6" opacity=".6"/>
+  <text x="100" y="122" text-anchor="middle" font-family="Comic Neue,Nunito,sans-serif" font-weight="700" font-size="92" fill="#6b5000">Ð</text>
+  <path d="M52 52 Q70 30 100 28" stroke="#fffbe8" stroke-width="6" fill="none" stroke-linecap="round" opacity=".7"/></svg>
+  <h2>Much question? Ask away.</h2>
+  <p>Wallets, fees, running a node, staying safe, and what the Foundation is building.</p>
+  <div class="starters"></div></div></template>
+<script src="app.js" defer></script>
+</body>
+</html>

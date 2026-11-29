@@ -1,0 +1,20 @@
+{
+  "name": "dogeguide",
+  "version": "0.1.0",
+  "description": "DogeGuide: AI support assistant for the Dogecoin Foundation",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "dev": "node --watch --env-file-if-exists=.env server.js",
+    "test": "node test/smoke.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "express": "^5.3.0"
+  },
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  }
+}
