@@ -35,11 +35,13 @@ FRAME_ANCESTORS='self' https://dogecoin.com https://foundation.dogecoin.com
 
 ## Branding
 
-The UI follows the dogecoin.com look: black nav, starfield hero with a glowing gold globe, Comic Neue type, cream cards and gold pill buttons.
+The UI uses the dogecoin.com design: the official Dogecoin logo, the Doge hero artwork, the Doge-head coin, the Dogepedia book and card icons (all in `public/brand/`, taken from the dogecoin.com site), plus its exact colours and components:
 
-**Official mascot:** drop the Foundation's own Doge artwork at `public/brand/mascot.png` (transparent PNG, about 500px wide) and it replaces the gold coin in the hero automatically. The artwork is the Foundation's, so it isn't bundled here.
+- Nav `#0b0b0b`, gold pill buttons `#dfc66d` that turn white on hover (their "VIEW ALL" button), amber Dogeathon-style pill `#e3a849`
+- Numbered gold badges, cream `#fcf4df` cards, `#eee` speech bubble, `#ffc107` highlight
+- Comic Neue throughout; light and dark mode
 
-Colours live at the top of `public/index.html` (`--gold`, `--soft-gold`, `--cream`, `--night`).
+Colours are CSS variables at the top of `public/index.html`. Brand assets belong to the Dogecoin Foundation.
 
 ## Editing what it knows
 

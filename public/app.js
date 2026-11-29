@@ -42,7 +42,7 @@ function md(t) {
 function renderEmpty() {
   log.innerHTML = $("emptyTpl").innerHTML;
   log.querySelector(".starters").innerHTML = STARTERS.slice(0, 4)
-    .map((s, i) => `<button type="button" data-q="${esc(s[1])}"><span class="num">0${i + 1}</span><span>${esc(s[1])}</span></button>`).join("");
+    .map((s, i) => `<button type="button" data-q="${esc(s[1])}"><span class="badge">0${i + 1}</span><span>${esc(s[1])}</span></button>`).join("");
 }
 function bubble(role) {
   const e = log.querySelector(".empty"); if (e) e.remove();
@@ -50,7 +50,7 @@ function bubble(role) {
 }
 const scroll = () => { log.scrollTop = log.scrollHeight; };
 function paintBot(d, text, done, sources) {
-  d.innerHTML = `<div class="who"><svg aria-hidden="true"><use href="#coin"/></svg>DogeGuide</div>` + (text ? md(text) : `<p class="dots"></p>`);
+  d.innerHTML = `<div class="who"><img src="brand/doge-head.png" alt="">DogeGuide</div>` + (text ? md(text) : `<p class="dots"></p>`);
   if (done && sources && sources.length) {
     const t = document.createElement("div"); t.className = "tags";
     t.innerHTML = "Based on: " + sources.map((s) => `<span class="tag">${esc(s)}</span>`).join("");
@@ -108,7 +108,7 @@ async function send(text) {
   paintBot(d, answer.trim(), true, error ? [] : sources);
   if (!error) msgs.push({ role: "assistant", content: answer.trim() });
   else msgs.pop();
-  busy = false; ctrl = null; sendBtn.textContent = "Send"; q.focus();
+  busy = false; ctrl = null; sendBtn.textContent = "SEND"; q.focus();
 }
 
 const CHEVRON = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -121,10 +121,6 @@ const reset = () => { ctrl?.abort(); msgs = []; renderEmpty(); q.focus(); };
 $("newBtn").addEventListener("click", reset);
 $("newBtn2").addEventListener("click", reset);
 
-// Official mascot: drop the Foundation's own artwork at public/brand/mascot.png to replace the coin.
-const mascot = new Image();
-mascot.onload = () => { const img = $("mascotImg"); img.src = mascot.src; img.hidden = false; $("mascotCoin").style.display = "none"; };
-mascot.src = "brand/mascot.png";
 
 fetch("api/health").then((r) => r.json()).then((h) => {
   const m = $("mode");
