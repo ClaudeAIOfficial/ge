@@ -3,6 +3,7 @@
 import express from "express";
 import Anthropic from "@anthropic-ai/sdk";
 import path from "node:path";
+import { appendFile, mkdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { loadKnowledge } from "./lib/kb.js";
 import { buildSystemPrompt } from "./lib/prompt.js";
@@ -17,6 +18,7 @@ const RATE_LIMIT = Number(env.RATE_LIMIT_PER_MIN || 20);
 const FULL_CONTEXT_CHARS = Number(env.FULL_CONTEXT_CHARS || 30000);
 const FRAME_ANCESTORS = env.FRAME_ANCESTORS || "*";
 const PRESET_DELAY_MS = Number(env.PRESET_DELAY_MS ?? 28);
+const FEEDBACK_FILE = env.FEEDBACK_FILE || path.join(__dirname, "data", "feedback.jsonl");
 // ANSWER_MODE: "auto" (AI if a key is set, else presets), "presets" (never call the API) or "ai".
 const ANSWER_MODE = (env.ANSWER_MODE || "auto").toLowerCase();
 const live = ANSWER_MODE !== "presets" && Boolean(env.ANTHROPIC_API_KEY);
@@ -68,6 +70,20 @@ export function validateMessages(messages) {
 
 app.get("/api/health", (req, res) => {
   res.json({ ok: true, mode: live ? "live" : "presets", model: live ? MODEL : null, sections: kb.chunks.length });
+});
+
+// Helpful / Not helpful votes, appended one JSON line per vote to FEEDBACK_FILE.
+app.post("/api/feedback", async (req, res) => {
+  if (rateLimited(req.ip)) return res.status(429).json({ error: "Too many requests." });
+  const { vote, question, answer } = req.body || {};
+  if (vote !== "up" && vote !== "down") return res.status(400).json({ error: "vote must be up or down" });
+  const entry = { time: new Date().toISOString(), vote, question: String(question || "").slice(0, 500), answer: String(answer || "").slice(0, 2000) };
+  try {
+    await mkdir(path.dirname(FEEDBACK_FILE), { recursive: true });
+    await appendFile(FEEDBACK_FILE, JSON.stringify(entry) + "\n");
+  } catch (err) { console.error("feedback write failed", err.message); }
+  console.log(`feedback ${vote} q="${entry.question.slice(0, 80)}"`);
+  res.json({ ok: true });
 });
 
 app.post("/api/chat", async (req, res) => {

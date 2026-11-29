@@ -10,7 +10,7 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function startServer(port, extraEnv) {
-  const env = { ...process.env, PORT: String(port), RATE_LIMIT_PER_MIN: "5", PRESET_DELAY_MS: "0", ...extraEnv };
+  const env = { ...process.env, PORT: String(port), RATE_LIMIT_PER_MIN: "8", PRESET_DELAY_MS: "0", ...extraEnv };
   delete env.ANTHROPIC_API_KEY; Object.assign(env, extraEnv);
   const child = spawn(process.execPath, ["server.js"], { cwd: root, env, stdio: ["ignore", "pipe", "pipe"] });
   let out = ""; child.stdout.on("data", (d) => (out += d)); child.stderr.on("data", (d) => (out += d));
@@ -52,7 +52,8 @@ let failed = false;
 const check = async (name, fn) => { try { await fn(); console.log("PASS", name); } catch (e) { failed = true; console.log("FAIL", name, "\n ", e.message); } };
 
 // ---- Preset mode (no API key)
-const A = 3911; const a = startServer(A, {});
+const feedbackFile = path.join((await import("node:os")).tmpdir(), `dogeguide-feedback-${process.pid}.jsonl`);
+const A = 3911; const a = startServer(A, { FEEDBACK_FILE: feedbackFile });
 await waitUp(A);
 await check("presets: health reports presets", async () => { const h = await (await fetch(`http://127.0.0.1:${A}/api/health`)).json(); assert.equal(h.mode, "presets"); assert.ok(h.sections >= 9); });
 await check("presets: static UI + widget served", async () => {
@@ -62,6 +63,15 @@ await check("presets: static UI + widget served", async () => {
 await check("presets: fees answer", async () => { const r = await chat(A, [{ role: "user", content: "how much are transaction fees?" }]); assert.match(r.text, /0\.01 DOGE per kilobyte/); assert.deepEqual(r.done.sources, ["Fees and confirmations"]); });
 await check("presets: node answer", async () => { const r = await chat(A, [{ role: "user", content: "what port does a node use" }]); assert.match(r.text, /22556/); });
 await check("presets: declines price talk", async () => { const r = await chat(A, [{ role: "user", content: "will doge hit $1 next year?" }]); assert.match(r.text, /can't give price predictions/); });
+await check("feedback: saves a vote", async () => {
+  const r = await fetch(`http://127.0.0.1:${A}/api/feedback`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ vote: "up", question: "fees?", answer: "low" }) });
+  assert.equal(r.status, 200);
+  const { readFile } = await import("node:fs/promises");
+  const lines = (await readFile(feedbackFile, "utf8")).trim().split("\n");
+  assert.equal(JSON.parse(lines.at(-1)).vote, "up");
+  const bad = await fetch(`http://127.0.0.1:${A}/api/feedback`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ vote: "meh" }) });
+  assert.equal(bad.status, 400);
+});
 await check("validation: rejects bad body", async () => { const r = await chat(A, [{ role: "assistant", content: "hi" }]); assert.equal(r.status, 400); });
 await check("rate limit: 429 after limit", async () => {
   let last; for (let i = 0; i < 4; i++) last = await chat(A, [{ role: "user", content: "wallet" }]);

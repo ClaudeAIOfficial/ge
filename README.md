@@ -75,6 +75,10 @@ Any Node 20+ host works. Set the environment variables from `.env.example` in th
 
 Health check: `GET /api/health` returns `{ ok, mode, model, sections }`; `mode` is `presets` or `live`.
 
+## Feedback
+
+Every Helpful / Not helpful click is saved as one JSON line in `data/feedback.jsonl` (time, vote, question, answer); change the path with `FEEDBACK_FILE`. "Not helpful" answers are the best list of what to add to `lib/presets.js` or `knowledge/` next. On hosts with a temporary disk (Render free tier, Heroku), point `FEEDBACK_FILE` at a persistent disk or the votes reset on redeploy.
+
 ## How it works
 
 ```
@@ -85,6 +89,7 @@ browser / widget ──POST /api/chat──▶ server.js
                                        └─ stream from Claude ──SSE──▶ browser
 ```
 
+- `POST /api/feedback` takes `{ vote: "up" | "down", question, answer }`.
 - `POST /api/chat` takes `{ messages: [{ role: "user" | "assistant", content }] }` and streams server-sent events: `{ t: "text" }` chunks, then `{ done: true, sources: [...] }`, or `{ error }`.
 - The API key stays on the server; the browser never sees it.
 - Input limits: last 20 messages, 2,000 characters each, 32 KB body.

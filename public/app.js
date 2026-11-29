@@ -49,7 +49,26 @@ function bubble(role) {
   const d = document.createElement("div"); d.className = "msg " + role; log.appendChild(d); return d;
 }
 const scroll = () => { log.scrollTop = log.scrollHeight; };
-function paintBot(d, text, done, sources) {
+const isEmbed = document.documentElement.classList.contains("embed");
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Bring the chat window into view (e.g. after clicking an FAQ further down the page).
+function showChat() {
+  if (isEmbed) return;
+  const r = $("form").closest(".chat").getBoundingClientRect();
+  if (r.top < 70 || r.bottom > innerHeight) $("form").closest(".chat").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+}
+const plain = (t) => t.replace(/\*\*([^*]+)\*\*/g, "$1").replace(/`([^`]+)`/g, "$1").replace(/\[([^\]]+)\]\((https:[^)\s]+)\)/g, "$1 ($2)");
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch {}
+  try { // fallback for plain-http pages, where the clipboard API is blocked
+    const ta = document.createElement("textarea"); ta.value = t; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0";
+    document.body.appendChild(ta); ta.select(); const ok = document.execCommand("copy"); ta.remove(); return ok;
+  } catch { return false; }
+}
+function sendFeedback(vote, question, answer) {
+  fetch("api/feedback", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ vote, question, answer }) }).catch(() => {});
+}
+function paintBot(d, text, done, sources, question = "") {
   d.innerHTML = `<div class="who"><img src="brand/doge-head.png" alt="">DogeGuide</div>` + (text ? md(text) : `<p class="dots"></p>`);
   if (done && sources && sources.length) {
     const t = document.createElement("div"); t.className = "tags";
@@ -61,8 +80,16 @@ function paintBot(d, text, done, sources) {
     a.innerHTML = `<button type="button" data-a="up">Helpful</button><button type="button" data-a="down">Not helpful</button><button type="button" data-a="copy">Copy</button>`;
     a.addEventListener("click", async (e) => {
       const b = e.target.closest("button"); if (!b) return;
-      if (b.dataset.a === "copy") { try { await navigator.clipboard.writeText(text); b.textContent = "Copied"; } catch { b.textContent = "Copy blocked"; } return; }
+      if (b.dataset.a === "copy") {
+        const ok = await copyText(plain(text)); b.textContent = ok ? "Copied!" : "Copy failed";
+        setTimeout(() => { b.textContent = "Copy"; }, 1800); return;
+      }
+      if (b.classList.contains("on")) return;
       a.querySelectorAll("[data-a=up],[data-a=down]").forEach((x) => x.classList.remove("on")); b.classList.add("on");
+      sendFeedback(b.dataset.a, question, text);
+      let note = a.querySelector(".thanks");
+      if (!note) { note = document.createElement("span"); note.className = "thanks"; a.appendChild(note); }
+      note.textContent = b.dataset.a === "up" ? "Much thanks!" : "Thanks, noted. Try rephrasing, or check the Dogepedia.";
     });
     d.appendChild(a);
   }
@@ -70,9 +97,10 @@ function paintBot(d, text, done, sources) {
 }
 
 async function send(text) {
-  text = text.trim(); if (!text || busy) return;
+  text = text.trim(); if (!text) return;
+  showChat();
+  if (busy) { q.value = text; return; } // keep it in the box; it can be sent once the current answer finishes
   busy = true; sendBtn.textContent = "Stop"; q.value = ""; q.style.height = "";
-  if (!document.documentElement.classList.contains("embed") && !msgs.length) $("form").closest(".chat").scrollIntoView({ behavior: "smooth", block: "center" });
   bubble("me").textContent = text; msgs.push({ role: "user", content: text });
   const d = bubble("bot"); paintBot(d, "", false); scroll();
   let answer = "", sources = [], error = null;
@@ -105,7 +133,7 @@ async function send(text) {
     else error = e.message;
   }
   if (error && !answer) { answer = error; d.classList.add("err"); }
-  paintBot(d, answer.trim(), true, error ? [] : sources);
+  paintBot(d, answer.trim(), true, error ? [] : sources, text);
   if (!error) msgs.push({ role: "assistant", content: answer.trim() });
   else msgs.pop();
   busy = false; ctrl = null; sendBtn.textContent = "SEND"; q.focus();
@@ -120,6 +148,36 @@ q.addEventListener("input", () => { q.style.height = ""; q.style.height = Math.m
 const reset = () => { ctrl?.abort(); msgs = []; renderEmpty(); q.focus(); };
 $("newBtn").addEventListener("click", reset);
 $("newBtn2").addEventListener("click", reset);
+
+// Speech bubble: jump to the chat and start typing.
+const bubbleBtn = $("bubbleBtn");
+bubbleBtn?.addEventListener("click", () => { showChat(); setTimeout(() => q.focus({ preventScroll: true }), reduceMotion ? 0 : 450); });
+
+// Big Doge: shooting Doges across the sky, like on dogecoin.com.
+const BUBBLE_TEXT = bubbleBtn?.textContent;
+$("dogeBtn")?.addEventListener("click", () => {
+  bubbleBtn.textContent = "Much wow! Such shooting Doges!";
+  clearTimeout(bubbleBtn._t); bubbleBtn._t = setTimeout(() => { bubbleBtn.textContent = BUBBLE_TEXT; }, 2600);
+  if (reduceMotion) return;
+  const hero = document.querySelector(".hero");
+  for (let i = 0; i < 6; i++) {
+    const s = document.createElement("div"); s.className = "shooter";
+    s.innerHTML = '<img src="brand/doge-head.png" alt="">';
+    const y = 5 + Math.random() * 45;
+    s.style.top = y + "%"; s.style.left = "-80px";
+    hero.appendChild(s);
+    s.animate([{ transform: "translate(0,0) rotate(-20deg)", opacity: 0 }, { opacity: 1, offset: 0.1 }, { transform: `translate(${innerWidth + 200}px, ${120 + Math.random() * 120}px) rotate(20deg)`, opacity: 0.9 }],
+      { duration: 1400 + Math.random() * 900, delay: i * 180, easing: "cubic-bezier(.3,.1,.4,1)", fill: "both" }).finished.then(() => s.remove());
+  }
+});
+
+// Mobile menu
+const menuBtn = $("menuBtn"), menu = $("menu");
+const setMenu = (open) => { menu.classList.toggle("open", open); menuBtn.setAttribute("aria-expanded", String(open)); };
+menuBtn?.addEventListener("click", (e) => { e.stopPropagation(); setMenu(!menu.classList.contains("open")); });
+menu?.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
+document.addEventListener("click", (e) => { if (menu?.classList.contains("open") && !e.target.closest("#menu")) setMenu(false); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && menu?.classList.contains("open")) { setMenu(false); menuBtn.focus(); } });
 
 
 renderEmpty();
