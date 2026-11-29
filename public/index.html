@@ -51,6 +51,10 @@ background-size:260px 260px,310px 310px,230px 230px,280px 280px,350px 350px,240p
 .hero::before{content:"";position:absolute;inset:0;background:radial-gradient(55% 45% at 80% 25%,rgba(255,255,255,.09),transparent 70%),radial-gradient(40% 35% at 15% 45%,rgba(255,255,255,.06),transparent 70%),linear-gradient(160deg,transparent 35%,rgba(255,255,255,.045) 50%,transparent 65%);pointer-events:none}
 .moon{position:absolute;left:10%;top:90px;width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#2a2a2a,#111 70%);box-shadow:inset -8px -6px 14px rgba(0,0,0,.6)}
 .cap{position:relative;height:var(--cap);margin:0 -16px}
+/* floating catstronaut: drifts along the path behind the Doge and the globe */
+.floater{position:absolute;z-index:0;left:-12%;top:12%;width:clamp(84px,8.5vw,170px);transform:translate(-50%,-50%);pointer-events:none}
+@media(prefers-reduced-motion:reduce){.floater{left:18%;top:24%}}
+.floater img{display:block;width:100%;height:auto;filter:drop-shadow(0 12px 22px rgba(0,0,0,.55))}
 .globe{position:absolute;top:0;left:50%;width:max(1500px,125vw);height:auto;aspect-ratio:1;transform:translateX(-50%);overflow:visible;z-index:0}
 .stage{position:relative;display:inline-block;z-index:2;vertical-align:bottom}
 .dogelogo{display:block;width:clamp(220px,27vw,440px);height:auto;margin:0 auto;cursor:pointer}
@@ -136,7 +140,7 @@ footer img{height:28px;width:auto;display:block;margin:0 auto 8px;opacity:.9}
 @media(max-width:820px){.faqwrap{grid-template-columns:minmax(0,1fr)}.book{display:none}}
 @media(max-width:700px){.sbbox{position:relative;left:auto;top:auto;max-width:300px;margin:0 auto 18px;display:block}.sbbox::after{left:50%;top:auto;bottom:-15px;transform:translateX(-50%);border:15px solid transparent;border-top-color:#eee;border-bottom:0}.stage{display:flex;flex-direction:column-reverse;align-items:center}.moon{display:none}}
 @media(max-width:600px){.starters{grid-template-columns:minmax(0,1fr)}.mode{display:none}.logo img{height:32px}.pill-amber span{display:none}.pill-amber{padding:0 3px}.chat{height:min(600px,78vh)}}
-@media(prefers-reduced-motion:no-preference){.msg{animation:pop .22s ease-out}@keyframes pop{from{opacity:0;transform:translateY(6px)}}.globe g[filter] circle{animation:twinkle 3s ease-in-out infinite}.globe g[filter] circle:nth-child(odd){animation-delay:1.5s}@keyframes twinkle{50%{opacity:.35}}}
+@media(prefers-reduced-motion:no-preference){.floater{animation:drift 48s linear infinite}.floater img{animation:tumble 14s ease-in-out infinite alternate}@keyframes drift{0%{left:-12%;top:12%}10%{left:6%;top:20%}20%{left:20%;top:24%}33%{left:35%;top:21%}45%{left:50%;top:19%}57%{left:64%;top:19.5%}68%{left:76%;top:23%}80%{left:89%;top:32%}88%{left:96%;top:32%}100%{left:112%;top:25%}}@keyframes tumble{0%{transform:rotate(-16deg)}50%{transform:rotate(4deg) translateY(-8px)}100%{transform:rotate(18deg)}}.msg{animation:pop .22s ease-out}@keyframes pop{from{opacity:0;transform:translateY(6px)}}.globe g[filter] circle{animation:twinkle 3s ease-in-out infinite}.globe g[filter] circle:nth-child(odd){animation-delay:1.5s}@keyframes twinkle{50%{opacity:.35}}}
 </style>
 </head>
 <body>
@@ -156,6 +160,7 @@ footer img{height:28px;width:auto;display:block;margin:0 auto 8px;opacity:.9}
 
 <header class="hero">
   <div class="moon" aria-hidden="true"></div>
+  <div class="floater" aria-hidden="true"><img src="brand/catstronaut.webp" alt=""></div>
   <div class="stage">
     <img class="dogelogo" src="brand/doge.svg" alt="Doge">
     <div class="sbbox">Such help! Ask me anything about Dogecoin, plz!</div>
