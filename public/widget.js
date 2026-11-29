@@ -10,17 +10,20 @@
 
   var style = document.createElement("style");
   style.textContent =
-    ".dg-btn{position:fixed;bottom:20px;" + side + ":20px;z-index:2147483000;display:flex;align-items:center;gap:8px;height:56px;padding:0 20px 0 8px;border:0;border-radius:28px;background:#c9a227;color:#1b1408;font:800 16px/1 Nunito,system-ui,sans-serif;box-shadow:0 8px 24px rgba(40,28,0,.3);cursor:pointer}" +
+    ".dg-btn{position:fixed;bottom:20px;" + side + ":20px;z-index:2147483000;display:flex;align-items:center;gap:8px;height:56px;padding:0 20px 0 8px;border:0;border-radius:28px;background:#e1b303;color:#1a1400;font:700 17px/1 'Comic Neue','Comic Sans MS',system-ui,sans-serif;box-shadow:0 8px 24px rgba(40,28,0,.3);cursor:pointer}" +
     ".dg-btn:focus-visible{outline:3px solid #1b1408;outline-offset:3px}" +
     ".dg-btn svg{width:40px;height:40px}" +
-    ".dg-frame{position:fixed;bottom:88px;" + side + ":20px;z-index:2147483000;width:min(420px,calc(100vw - 24px));height:min(640px,calc(100vh - 110px));border:0;border-radius:20px;box-shadow:0 18px 50px rgba(40,28,0,.35);background:#fbf7ec;display:none}" +
+    ".dg-frame{position:fixed;bottom:88px;" + side + ":20px;z-index:2147483000;width:min(420px,calc(100vw - 24px));height:min(640px,calc(100vh - 110px));border:0;border-radius:20px;box-shadow:0 18px 50px rgba(40,28,0,.35);background:#fff;display:none}" +
     ".dg-frame.open{display:block}" +
     "@media(max-width:520px){.dg-frame{" + side + ":12px;bottom:84px;height:calc(100vh - 100px)}}";
   document.head.appendChild(style);
+  var font = document.createElement("link"); font.rel = "stylesheet";
+  font.href = "https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&display=swap";
+  document.head.appendChild(font);
 
   var btn = document.createElement("button");
   btn.className = "dg-btn"; btn.type = "button"; btn.setAttribute("aria-expanded", "false");
-  btn.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#1b1408"/><circle cx="50" cy="50" r="38" fill="none" stroke="#e7c34a" stroke-width="4"/><text x="50" y="68" text-anchor="middle" font-family="Comic Neue,Nunito,sans-serif" font-weight="700" font-size="52" fill="#e7c34a">Ð</text></svg><span></span>';
+  btn.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#0b0b0c"/><circle cx="50" cy="50" r="38" fill="none" stroke="#e1b303" stroke-width="4"/><text x="50" y="68" text-anchor="middle" font-family="Comic Neue,Nunito,sans-serif" font-weight="700" font-size="52" fill="#e7c34a">Ð</text></svg><span></span>';
   btn.querySelector("span").textContent = label;
 
   var frame = null;

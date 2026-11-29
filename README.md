@@ -33,6 +33,14 @@ For production, set `FRAME_ANCESTORS` so only the Foundation's own sites can emb
 FRAME_ANCESTORS='self' https://dogecoin.com https://foundation.dogecoin.com
 ```
 
+## Branding
+
+The UI follows the dogecoin.com look: black nav, starfield hero with a glowing gold globe, Comic Neue type, cream cards and gold pill buttons.
+
+**Official mascot:** drop the Foundation's own Doge artwork at `public/brand/mascot.png` (transparent PNG, about 500px wide) and it replaces the gold coin in the hero automatically. The artwork is the Foundation's, so it isn't bundled here.
+
+Colours live at the top of `public/index.html` (`--gold`, `--soft-gold`, `--cream`, `--night`).
+
 ## Editing what it knows
 
 Everything the assistant knows lives in `knowledge/*.md`. Each file starts with a `# Title`; `## Headings` split it into sections that are searched separately. Add, edit or delete files and restart the server.

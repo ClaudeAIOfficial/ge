@@ -42,7 +42,7 @@ function md(t) {
 function renderEmpty() {
   log.innerHTML = $("emptyTpl").innerHTML;
   log.querySelector(".starters").innerHTML = STARTERS.slice(0, 4)
-    .map((s) => `<button type="button" data-q="${esc(s[1])}">${esc(s[1])}</button>`).join("");
+    .map((s, i) => `<button type="button" data-q="${esc(s[1])}"><span class="num">0${i + 1}</span><span>${esc(s[1])}</span></button>`).join("");
 }
 function bubble(role) {
   const e = log.querySelector(".empty"); if (e) e.remove();
@@ -50,7 +50,7 @@ function bubble(role) {
 }
 const scroll = () => { log.scrollTop = log.scrollHeight; };
 function paintBot(d, text, done, sources) {
-  d.innerHTML = `<div class="who">DogeGuide</div>` + (text ? md(text) : `<p class="dots"></p>`);
+  d.innerHTML = `<div class="who"><svg aria-hidden="true"><use href="#coin"/></svg>DogeGuide</div>` + (text ? md(text) : `<p class="dots"></p>`);
   if (done && sources && sources.length) {
     const t = document.createElement("div"); t.className = "tags";
     t.innerHTML = "Based on: " + sources.map((s) => `<span class="tag">${esc(s)}</span>`).join("");
@@ -72,6 +72,7 @@ function paintBot(d, text, done, sources) {
 async function send(text) {
   text = text.trim(); if (!text || busy) return;
   busy = true; sendBtn.textContent = "Stop"; q.value = ""; q.style.height = "";
+  if (!document.documentElement.classList.contains("embed") && !msgs.length) $("form").closest(".chat").scrollIntoView({ behavior: "smooth", block: "center" });
   bubble("me").textContent = text; msgs.push({ role: "user", content: text });
   const d = bubble("bot"); paintBot(d, "", false); scroll();
   let answer = "", sources = [], error = null;
@@ -110,12 +111,20 @@ async function send(text) {
   busy = false; ctrl = null; sendBtn.textContent = "Send"; q.focus();
 }
 
-$("topics").insertAdjacentHTML("beforeend", STARTERS.map((s) => `<button class="topic" type="button" data-q="${esc(s[1])}"><b>${esc(s[0])}</b>${esc(s[1])}</button>`).join(""));
+const CHEVRON = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+$("topics").innerHTML = STARTERS.map((s) => `<button class="faq" type="button" data-q="${esc(s[1])}">${CHEVRON}<span>${esc(s[1])}</span></button>`).join("");
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-q]"); if (b) send(b.dataset.q); });
 $("form").addEventListener("submit", (e) => { e.preventDefault(); if (busy) { ctrl?.abort(); return; } send(q.value); });
 q.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("form").requestSubmit(); } });
 q.addEventListener("input", () => { q.style.height = ""; q.style.height = Math.min(q.scrollHeight, 160) + "px"; });
-$("newBtn").addEventListener("click", () => { ctrl?.abort(); msgs = []; renderEmpty(); q.focus(); });
+const reset = () => { ctrl?.abort(); msgs = []; renderEmpty(); q.focus(); };
+$("newBtn").addEventListener("click", reset);
+$("newBtn2").addEventListener("click", reset);
+
+// Official mascot: drop the Foundation's own artwork at public/brand/mascot.png to replace the coin.
+const mascot = new Image();
+mascot.onload = () => { const img = $("mascotImg"); img.src = mascot.src; img.hidden = false; $("mascotCoin").style.display = "none"; };
+mascot.src = "brand/mascot.png";
 
 fetch("api/health").then((r) => r.json()).then((h) => {
   const m = $("mode");
