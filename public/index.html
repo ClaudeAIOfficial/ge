@@ -6,7 +6,7 @@
 <title>DogeGuide · Much help</title>
 <link rel="icon" href="brand/doge-head.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@300;400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@300;400;700&family=Montserrat:wght@500;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: dogecoin.com: friendly, meme-warm "such / much / very" copy
    IDEA: the dogecoin.com homepage, where the hero Doge now answers questions
@@ -40,7 +40,10 @@ button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid va
 .nav{position:sticky;top:0;z-index:20;background:var(--night);color:#fff;padding:10px 15px}
 .nav-in{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:16px}
 .logo{display:flex;align-items:center;gap:10px;margin-right:auto;text-decoration:none}
-.logo img{height:42px;width:auto;display:block}
+.logo img{height:42px;width:42px;display:block}
+.wordmark{display:inline-flex;flex-direction:column;align-items:stretch;color:#fff;font-family:Montserrat,"Arial Black",sans-serif;line-height:1}
+.wordmark b{font-weight:800;font-size:25px;letter-spacing:.01em}
+.wordmark small{font-weight:500;font-size:10.5px;letter-spacing:.42em;margin-top:4px;padding-left:.42em;text-align:center;white-space:nowrap}
 .menu{display:flex;align-items:center;gap:18px;list-style:none;margin:0;padding:0}
 .menu a{font-weight:700;color:#fff;text-decoration:none;font-size:1rem;white-space:nowrap}
 .menu a:hover{color:var(--hi)}
@@ -127,7 +130,7 @@ textarea{flex:1;resize:none;font:17px/1.4 "Comic Neue",cursive;padding:11px 18px
 .card p{margin:0 0 1rem;color:var(--soft);font-size:16px}
 .card a{font-size:16px;text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:.3rem}
 footer{background:var(--night);color:#bbb;text-align:center;font-size:14px;padding:22px 16px}
-footer img{height:28px;width:auto;display:block;margin:0 auto 8px;opacity:.9}
+.foot-logo{justify-content:center;margin:0 0 10px;gap:8px}.foot-logo img{width:30px;height:30px}.foot-logo .wordmark b{font-size:18px}.foot-logo .wordmark small{font-size:8px}
 
 /* embed (widget iframe) */
 .embed-only{display:none}
@@ -144,14 +147,15 @@ footer img{height:28px;width:auto;display:block;margin:0 auto 8px;opacity:.9}
 @media(max-width:980px){.menu-btn{display:inline-flex}.menu{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;background:var(--night);padding:6px 15px 14px;border-top:1px solid #222}.menu.open{display:flex}.menu a{display:block;padding:12px 4px;font-size:1.1rem !important;border-bottom:1px solid #1e1e1e}.nav{position:sticky}.nav-in{position:static}}
 @media(max-width:820px){.faqwrap{grid-template-columns:minmax(0,1fr)}.book{display:none}}
 @media(max-width:700px){.sbbox{position:relative;left:auto;top:auto;max-width:300px;margin:0 auto 18px;display:block}.sbbox::after{left:50%;top:auto;bottom:-15px;transform:translateX(-50%);border:15px solid transparent;border-top-color:#eee;border-bottom:0}.stage{display:flex;flex-direction:column-reverse;align-items:center}.moon{display:none}}
-@media(max-width:600px){.starters{grid-template-columns:minmax(0,1fr)}.mode{display:none}.logo img{height:32px}.pill-amber span{display:none}.pill-amber{padding:0 3px}.chat{height:min(600px,78vh)}}
+@media(max-width:600px){.starters{grid-template-columns:minmax(0,1fr)}.mode{display:none}.logo img{height:32px;width:32px}.nav .wordmark b{font-size:19px}.nav .wordmark small{font-size:8px}.pill-amber span{display:none}.pill-amber{padding:0 3px}.chat{height:min(600px,78vh)}}
+@media(max-width:440px){.nav .pill-amber{display:none}}
 @media(prefers-reduced-motion:no-preference){.floater{animation:drift 48s linear infinite}.floater img{animation:tumble 14s ease-in-out infinite alternate}@keyframes drift{0%{left:-12%;top:12%}10%{left:6%;top:20%}20%{left:20%;top:24%}33%{left:35%;top:21%}45%{left:50%;top:19%}57%{left:64%;top:19.5%}68%{left:76%;top:23%}80%{left:89%;top:32%}88%{left:96%;top:32%}100%{left:112%;top:25%}}@keyframes tumble{0%{transform:rotate(-16deg)}50%{transform:rotate(4deg) translateY(-8px)}100%{transform:rotate(18deg)}}.msg{animation:pop .22s ease-out}@keyframes pop{from{opacity:0;transform:translateY(6px)}}.globe g[filter] circle{animation:twinkle 3s ease-in-out infinite}.globe g[filter] circle:nth-child(odd){animation-delay:1.5s}@keyframes twinkle{50%{opacity:.35}}}
 </style>
 </head>
 <body>
 <nav class="nav">
   <div class="nav-in">
-    <a class="logo" href="./" aria-label="DogeGuide home"><img src="brand/dogecoin-logo.png" alt="Dogecoin"></a>
+    <a class="logo" href="./" aria-label="Dogecoin Foundation AI home"><img src="brand/doge-coin.png" alt=""><span class="wordmark"><b>DOGECOIN</b><small>FOUNDATION AI</small></span></a>
     <ul class="menu" id="menu">
       <li><a href="https://dogecoin.com/" target="_blank" rel="noopener">So Home</a></li>
       <li><a href="https://dogecoin.com/#what-is-dogecoin" target="_blank" rel="noopener">What is Dogecoin?</a></li>
@@ -225,7 +229,7 @@ footer img{height:28px;width:auto;display:block;margin:0 auto 8px;opacity:.9}
     </div>
   </section>
 </main>
-<footer><img src="brand/dogecoin-logo.png" alt="Dogecoin">DogeGuide · Helper for the Dogecoin community. Not financial advice.</footer>
+<footer><span class="logo foot-logo"><img src="brand/doge-coin.png" alt=""><span class="wordmark"><b>DOGECOIN</b><small>FOUNDATION AI</small></span></span>DogeGuide · Helper for the Dogecoin community. Not financial advice.</footer>
 
 <template id="emptyTpl"><div class="empty">
   <h2>Much question? <em>Ask away.</em></h2>
