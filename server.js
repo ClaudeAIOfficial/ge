@@ -1,11 +1,12 @@
-// DogeGuide server: serves the chat UI and widget, and streams answers from Claude
-// grounded in the /knowledge folder.
+// DogeGuide server: serves the chat UI and widget, and streams answers: from Claude
+// (grounded in /knowledge) when an API key is set, otherwise from preset answers (lib/presets.js).
 import express from "express";
 import Anthropic from "@anthropic-ai/sdk";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadKnowledge } from "./lib/kb.js";
 import { buildSystemPrompt } from "./lib/prompt.js";
+import { answerWithPresets } from "./lib/presets.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const env = process.env;
@@ -15,11 +16,15 @@ const MAX_TOKENS = Number(env.MAX_TOKENS || 700);
 const RATE_LIMIT = Number(env.RATE_LIMIT_PER_MIN || 20);
 const FULL_CONTEXT_CHARS = Number(env.FULL_CONTEXT_CHARS || 30000);
 const FRAME_ANCESTORS = env.FRAME_ANCESTORS || "*";
-const live = Boolean(env.ANTHROPIC_API_KEY);
+const PRESET_DELAY_MS = Number(env.PRESET_DELAY_MS ?? 28);
+// ANSWER_MODE: "auto" (AI if a key is set, else presets), "presets" (never call the API) or "ai".
+const ANSWER_MODE = (env.ANSWER_MODE || "auto").toLowerCase();
+const live = ANSWER_MODE !== "presets" && Boolean(env.ANTHROPIC_API_KEY);
+if (ANSWER_MODE === "ai" && !live) console.warn("ANSWER_MODE=ai but ANTHROPIC_API_KEY is not set: using preset answers.");
 const client = live ? new Anthropic({ apiKey: env.ANTHROPIC_API_KEY }) : null;
 
 const kb = await loadKnowledge(path.join(__dirname, "knowledge"));
-console.log(`Loaded ${kb.chunks.length} knowledge sections (${kb.totalChars} chars). Mode: ${live ? `live (${MODEL})` : "mock (no ANTHROPIC_API_KEY)"}`);
+console.log(`Loaded ${kb.chunks.length} knowledge sections (${kb.totalChars} chars). Mode: ${live ? `AI (${MODEL})` : "preset answers (no API key needed)"}`);
 
 const app = express();
 if (env.TRUST_PROXY) app.set("trust proxy", Number(env.TRUST_PROXY) || env.TRUST_PROXY);
@@ -62,7 +67,7 @@ export function validateMessages(messages) {
 }
 
 app.get("/api/health", (req, res) => {
-  res.json({ ok: true, mode: live ? "live" : "mock", model: live ? MODEL : null, sections: kb.chunks.length });
+  res.json({ ok: true, mode: live ? "live" : "presets", model: live ? MODEL : null, sections: kb.chunks.length });
 });
 
 app.post("/api/chat", async (req, res) => {
@@ -84,22 +89,29 @@ app.post("/api/chat", async (req, res) => {
   const send = (obj) => res.write(`data: ${JSON.stringify(obj)}\n\n`);
   const started = Date.now();
 
+  // Types a preset answer out in small chunks so it reads like a live reply.
+  const streamPreset = async () => {
+    const { text, sources: presetSources } = answerWithPresets(messages, kb);
+    const parts = text.match(/\S+\s*/g) || [text];
+    for (let i = 0; i < parts.length && !res.writableEnded && !res.destroyed; i += 3) {
+      send({ t: parts.slice(i, i + 3).join("") });
+      await new Promise((r) => setTimeout(r, PRESET_DELAY_MS));
+    }
+    send({ done: true, sources: presetSources });
+  };
+
   if (!live) {
-    const top = matches[0];
-    const text = top
-      ? `(Mock mode: set ANTHROPIC_API_KEY for real AI answers.) Here's the closest match in the knowledge base, **${top.title}**:\n\n${top.text.replace(/VERIFY BEFORE LAUNCH:\s*/g, "")}`
-      : "(Mock mode: set ANTHROPIC_API_KEY for real AI answers.) I couldn't find that in the knowledge base. Try https://dogecoin.com.";
-    for (let i = 0; i < text.length; i += 24) send({ t: text.slice(i, i + 24) });
-    send({ done: true, sources: top ? [top.doc] : [] });
+    await streamPreset();
     return res.end();
   }
 
   let stream;
   let closed = false;
+  let sentText = false;
   res.on("close", () => { closed = true; stream?.abort(); });
   try {
     stream = client.messages.stream({ model: MODEL, max_tokens: MAX_TOKENS, system: buildSystemPrompt(context), messages });
-    stream.on("text", (delta) => { if (!closed) send({ t: delta }); });
+    stream.on("text", (delta) => { if (!closed) { sentText = true; send({ t: delta }); } });
     const final = await stream.finalMessage();
     send({ done: true, sources });
     console.log(`chat ok ${Date.now() - started}ms in=${final.usage?.input_tokens} out=${final.usage?.output_tokens} q=${question.length}ch`);
@@ -107,7 +119,8 @@ app.post("/api/chat", async (req, res) => {
     if (!closed) {
       const status = err?.status;
       console.error("chat error", status, err?.message);
-      send({ error: status === 429 || status === 529 ? "The assistant is busy right now. Please try again in a moment." : "Something went wrong. Please try again." });
+      if (!sentText) await streamPreset(); // AI unavailable: answer from presets instead of failing
+      else send({ error: status === 429 || status === 529 ? "The assistant is busy right now. Please try again in a moment." : "Something went wrong. Please try again." });
     }
   } finally {
     if (!closed) res.end();

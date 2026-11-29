@@ -122,9 +122,5 @@ $("newBtn").addEventListener("click", reset);
 $("newBtn2").addEventListener("click", reset);
 
 
-fetch("api/health").then((r) => r.json()).then((h) => {
-  const m = $("mode");
-  if (h.mode === "mock") { m.textContent = "Mock mode"; m.title = "No API key set on the server: answers are knowledge-base excerpts"; m.hidden = false; }
-}).catch(() => {});
 renderEmpty();
 }

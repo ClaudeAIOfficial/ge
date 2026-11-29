@@ -1,6 +1,8 @@
 # DogeGuide
 
-AI support assistant for the Dogecoin Foundation. It answers questions about Dogecoin, wallets, nodes, fees, safety and Foundation projects, grounded in a knowledge base you control, with streaming answers powered by Claude.
+Support assistant for the Dogecoin Foundation. It answers questions about Dogecoin, wallets, nodes, fees, safety and Foundation projects.
+
+It works **without an API key**: out of the box it answers from a built-in library of preset answers. Add an Anthropic API key and it switches to AI (Claude) answers grounded in the knowledge base, still falling back to the presets if the API is ever down.
 
 It comes in two forms:
 
@@ -11,13 +13,23 @@ It comes in two forms:
 
 ```bash
 npm install
-cp .env.example .env        # then paste your Anthropic API key into ANTHROPIC_API_KEY
-npm start                   # http://localhost:3000
+npm start                   # http://localhost:3000, preset answers, no key needed
 ```
 
-Without an API key the app runs in **mock mode**: it shows the best-matching knowledge-base section instead of an AI answer, so you can test the UI and retrieval for free.
+Optional AI mode: `cp .env.example .env`, paste an Anthropic API key (https://console.anthropic.com) into `ANTHROPIC_API_KEY`, and restart.
 
-Get an API key at https://console.anthropic.com.
+## Preset answers (no API key)
+
+`lib/presets.js` holds about 30 written answers ("intents"): greetings, what Dogecoin is, history, supply, fees, confirmations, stuck transactions, wallet setup and types, seed phrases, wrong-address sends, running a node, Core downloads, RPC for developers, mining, buying, scams, the Foundation and its projects, merchants, House of Doge / Such, Dogecoin Labs / DogeOS, Dogecoin vs Bitcoin, and where to get support.
+
+- Each intent lists **example phrasings**; a question is matched to the closest one with keyword search (BM25), so different wordings still land on the right answer. Short follow-ups ("and which port?") use the previous question for context.
+- **Safety rules run first:** anything that looks like a seed phrase or private key gets an immediate "move your funds" warning, and price or investment questions get a polite decline.
+- If nothing matches, it uses the closest knowledge-base section, and otherwise points people to the Dogepedia.
+- Answers are typed out word by word like a live reply (`PRESET_DELAY_MS`).
+
+**To add an answer:** copy an intent block in `lib/presets.js`, give it a new `id`, 5 to 10 example phrasings and the answer text, then add a line for it in `test/presets.js` and run `npm test`.
+
+Set `ANSWER_MODE=presets` to keep using presets even when a key is set.
 
 ## Add the widget to a site
 
@@ -61,7 +73,7 @@ Any Node 20+ host works. Set the environment variables from `.env.example` in th
 - **Fly.io / any Docker host**: `docker build -t dogeguide . && docker run -p 3000:3000 -e ANTHROPIC_API_KEY=... -e TRUST_PROXY=1 dogeguide`
 - **VPS**: run `npm start` under pm2 or systemd behind nginx; set `TRUST_PROXY=1`. If nginx buffers responses, streaming still works because the server sends `X-Accel-Buffering: no`.
 
-Health check: `GET /api/health` returns `{ ok, mode, model, sections }`.
+Health check: `GET /api/health` returns `{ ok, mode, model, sections }`; `mode` is `presets` or `live`.
 
 ## How it works
 
@@ -88,7 +100,7 @@ Defaults to `claude-haiku-5-5` (fast, cheapest) with answers capped at 700 token
 npm test
 ```
 
-Runs the server against a fake Anthropic API and checks mock mode, retrieval, validation, rate limiting, streaming and the exact request sent upstream. No API key or network needed.
+Checks that 50+ different phrasings reach the right preset answer, then runs the server in preset mode, in AI mode against a fake Anthropic API, and with the API down (must fall back to presets). Also covers validation, rate limiting, streaming and the exact request sent upstream. No API key or network needed.
 
 ## Ideas for v2
 

@@ -1,5 +1,5 @@
-// End-to-end smoke test. Runs the server twice: once in mock mode (no key) and once in
-// live mode against a fake Anthropic API, so no real key or network is needed.
+// End-to-end smoke test. Runs the server in preset mode (no key), in AI mode against a
+// fake Anthropic API, and in AI mode with a failing API, so no real key or network is needed.
 import { spawn } from "node:child_process";
 import http from "node:http";
 import assert from "node:assert/strict";
@@ -10,7 +10,7 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function startServer(port, extraEnv) {
-  const env = { ...process.env, PORT: String(port), RATE_LIMIT_PER_MIN: "5", ...extraEnv };
+  const env = { ...process.env, PORT: String(port), RATE_LIMIT_PER_MIN: "5", PRESET_DELAY_MS: "0", ...extraEnv };
   delete env.ANTHROPIC_API_KEY; Object.assign(env, extraEnv);
   const child = spawn(process.execPath, ["server.js"], { cwd: root, env, stdio: ["ignore", "pipe", "pipe"] });
   let out = ""; child.stdout.on("data", (d) => (out += d)); child.stderr.on("data", (d) => (out += d));
@@ -51,16 +51,17 @@ const fakePort = fake.address().port;
 let failed = false;
 const check = async (name, fn) => { try { await fn(); console.log("PASS", name); } catch (e) { failed = true; console.log("FAIL", name, "\n ", e.message); } };
 
-// ---- Mock mode
+// ---- Preset mode (no API key)
 const A = 3911; const a = startServer(A, {});
 await waitUp(A);
-await check("mock: health reports mock", async () => { const h = await (await fetch(`http://127.0.0.1:${A}/api/health`)).json(); assert.equal(h.mode, "mock"); assert.ok(h.sections >= 9); });
-await check("mock: static UI + widget served", async () => {
+await check("presets: health reports presets", async () => { const h = await (await fetch(`http://127.0.0.1:${A}/api/health`)).json(); assert.equal(h.mode, "presets"); assert.ok(h.sections >= 9); });
+await check("presets: static UI + widget served", async () => {
   for (const f of ["/", "/app.js", "/widget.js"]) { const r = await fetch(`http://127.0.0.1:${A}${f}`); assert.equal(r.status, 200, f); }
   const r = await fetch(`http://127.0.0.1:${A}/`); assert.match(r.headers.get("content-security-policy"), /frame-ancestors/);
 });
-await check("mock: retrieval finds fees doc", async () => { const r = await chat(A, [{ role: "user", content: "how much are transaction fees?" }]); assert.match(r.text, /Fees and confirmations/); assert.deepEqual(r.done.sources, ["Fees and confirmations"]); });
-await check("mock: retrieval finds node doc", async () => { const r = await chat(A, [{ role: "user", content: "what port does a node use" }]); assert.match(r.text, /22556/); });
+await check("presets: fees answer", async () => { const r = await chat(A, [{ role: "user", content: "how much are transaction fees?" }]); assert.match(r.text, /0\.01 DOGE per kilobyte/); assert.deepEqual(r.done.sources, ["Fees and confirmations"]); });
+await check("presets: node answer", async () => { const r = await chat(A, [{ role: "user", content: "what port does a node use" }]); assert.match(r.text, /22556/); });
+await check("presets: declines price talk", async () => { const r = await chat(A, [{ role: "user", content: "will doge hit $1 next year?" }]); assert.match(r.text, /can't give price predictions/); });
 await check("validation: rejects bad body", async () => { const r = await chat(A, [{ role: "assistant", content: "hi" }]); assert.equal(r.status, 400); });
 await check("rate limit: 429 after limit", async () => {
   let last; for (let i = 0; i < 4; i++) last = await chat(A, [{ role: "user", content: "wallet" }]);
@@ -93,5 +94,14 @@ await check("live: merges consecutive user turns", async () => {
   assert.match(lastUpstream.body.messages[0].content, /hi\n\nwallets\?/);
 });
 b.child.kill(); fake.close();
-if (failed) { console.log("\nServer logs:\n" + a.log() + b.log()); process.exit(1); }
+
+// ---- AI mode with the API down: should fall back to presets, not error
+const C = 3913; const c = startServer(C, { ANTHROPIC_API_KEY: "sk-test", ANTHROPIC_BASE_URL: "http://127.0.0.1:9" });
+await waitUp(C);
+await check("fallback: API down answers from presets", async () => {
+  const r = await chat(C, [{ role: "user", content: "is this giveaway a scam?" }]);
+  assert.match(r.text, /almost certainly a scam/); assert.ok(!r.error);
+});
+c.child.kill();
+if (failed) { console.log("\nServer logs:\n" + a.log() + b.log() + c.log()); process.exit(1); }
 console.log("\nAll checks passed.");

@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node --env-file-if-exists=.env server.js",
     "dev": "node --watch --env-file-if-exists=.env server.js",
-    "test": "node test/smoke.js"
+    "test": "node test/presets.js && node test/smoke.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
