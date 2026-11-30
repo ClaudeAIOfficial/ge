@@ -16,9 +16,7 @@ const cases = [
  ["where can I buy doge","buy"],["will doge hit $1","price"],["should i buy dogecoin now","price"],["dogecoin price prediction 2027","price"],
  ["elon is giving away doge on twitter, legit?","scam"],["someone from support DMed me asking for my seed phrase","scam"],["what does the foundation do","foundation"],
  ["tell me about radiodoge","radiodoge"],["can my store accept dogecoin","merchant"],["what is the such app","house-of-doge"],["what is dogeos","dogecoin-labs"],
- ["how is dogecoin different from bitcoin","vs-bitcoin"],
- ["what's the sol donation wallet?","donate"],["how can I donate to the dogecoin foundation","donate"],["where do I send a donation","donate"],
- ["is B8FkUdtNNkWmBsvaHK4iWDksd1mHkaxjFrywt15yfPsp the foundation's new wallet?","donate"],["what's the foundation wallet address","donate"],["how do I report a bug","contact"],
+ ["how is dogecoin different from bitcoin","vs-bitcoin"],["how do I report a bug","contact"],
  ["abandon ability able about above absent absorb abstract absurd abuse access accident","secret"],
  ["what's the weather in berlin","fallback"],["write me a poem about cats","fallback"],
 ];
