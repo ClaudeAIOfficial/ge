@@ -57,7 +57,7 @@ Colours are CSS variables at the top of `public/index.html`. Brand assets belong
 
 ## Editing what it knows
 
-Everything the assistant knows lives in `knowledge/*.md`. Each file starts with a `# Title`; `## Headings` split it into sections that are searched separately. Add, edit or delete files and restart the server.
+Everything the assistant knows lives in `knowledge/*.md`. Each file starts with a `# Title`; `## Headings` split it into sections that are searched separately. Add, edit or delete files, then run `npm run build` (or just `npm start` / `npm test`, which do it for you). That bundles the files into `lib/knowledge.generated.js`, so serverless hosts like Vercel don't need to read the folder at runtime. Commit the generated file too.
 
 - While the whole knowledge base is small (under `FULL_CONTEXT_CHARS`, 30,000 characters by default), every question gets the full knowledge base, which gives the most reliable answers.
 - Once it grows past that, only the best-matching sections are sent (BM25 keyword search).
@@ -69,6 +69,7 @@ The assistant's behaviour rules (no price talk, never ask for seed phrases, stay
 
 Any Node 20+ host works. Set the environment variables from `.env.example` in the host's dashboard.
 
+- **Vercel**: import the repo at vercel.com/new; no settings needed (Vercel detects Express from `server.js`). Add `ANTHROPIC_API_KEY` under Settings → Environment Variables only if you want AI mode. The site is served from `public/` and the API runs as one Vercel Function. Votes are written to `/tmp` there, which is temporary, so set `FEEDBACK_FILE` elsewhere or use another host if you need to keep them.
 - **Render / Railway**: create a web service from the repo, start command `npm start`, add `ANTHROPIC_API_KEY`, set `TRUST_PROXY=1`.
 - **Fly.io / any Docker host**: `docker build -t dogeguide . && docker run -p 3000:3000 -e ANTHROPIC_API_KEY=... -e TRUST_PROXY=1 dogeguide`
 - **VPS**: run `npm start` under pm2 or systemd behind nginx; set `TRUST_PROXY=1`. If nginx buffers responses, streaming still works because the server sends `X-Accel-Buffering: no`.

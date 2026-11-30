@@ -1,11 +1,15 @@
 {
   "name": "dogeguide",
   "version": "0.1.0",
-  "description": "DogeGuide: AI support assistant for the Dogecoin Foundation",
+  "description": "DogeGuide: support assistant for the Dogecoin Foundation",
   "main": "server.js",
   "scripts": {
+    "build": "node scripts/build-knowledge.js",
+    "prestart": "node scripts/build-knowledge.js",
     "start": "node --env-file-if-exists=.env server.js",
+    "predev": "node scripts/build-knowledge.js",
     "dev": "node --watch --env-file-if-exists=.env server.js",
+    "pretest": "node scripts/build-knowledge.js",
     "test": "node test/presets.js && node test/smoke.js"
   },
   "dependencies": {

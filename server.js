@@ -5,7 +5,8 @@ import Anthropic from "@anthropic-ai/sdk";
 import path from "node:path";
 import { appendFile, mkdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { loadKnowledge } from "./lib/kb.js";
+import { knowledgeFromDocs, buildIndex } from "./lib/kb.js";
+import knowledgeDocs from "./lib/knowledge.generated.js";
 import { buildSystemPrompt } from "./lib/prompt.js";
 import { answerWithPresets } from "./lib/presets.js";
 
@@ -18,18 +19,24 @@ const RATE_LIMIT = Number(env.RATE_LIMIT_PER_MIN || 20);
 const FULL_CONTEXT_CHARS = Number(env.FULL_CONTEXT_CHARS || 30000);
 const FRAME_ANCESTORS = env.FRAME_ANCESTORS || "*";
 const PRESET_DELAY_MS = Number(env.PRESET_DELAY_MS ?? 28);
-const FEEDBACK_FILE = env.FEEDBACK_FILE || path.join(__dirname, "data", "feedback.jsonl");
+// On Vercel only /tmp is writable (and it is temporary); elsewhere votes go to ./data.
+const ON_VERCEL = Boolean(env.VERCEL);
+const FEEDBACK_FILE = env.FEEDBACK_FILE || (ON_VERCEL ? "/tmp/dogeguide-feedback.jsonl" : path.join(__dirname, "data", "feedback.jsonl"));
 // ANSWER_MODE: "auto" (AI if a key is set, else presets), "presets" (never call the API) or "ai".
 const ANSWER_MODE = (env.ANSWER_MODE || "auto").toLowerCase();
 const live = ANSWER_MODE !== "presets" && Boolean(env.ANTHROPIC_API_KEY);
 if (ANSWER_MODE === "ai" && !live) console.warn("ANSWER_MODE=ai but ANTHROPIC_API_KEY is not set: using preset answers.");
 const client = live ? new Anthropic({ apiKey: env.ANTHROPIC_API_KEY }) : null;
 
-const kb = await loadKnowledge(path.join(__dirname, "knowledge"));
+// Knowledge is bundled into the code (no disk reads), and a broken knowledge file can't take the site down.
+let kb;
+try { kb = knowledgeFromDocs(knowledgeDocs); }
+catch (err) { console.error("Knowledge failed to load, continuing without it:", err.message); kb = buildIndex([]); }
 console.log(`Loaded ${kb.chunks.length} knowledge sections (${kb.totalChars} chars). Mode: ${live ? `AI (${MODEL})` : "preset answers (no API key needed)"}`);
 
 const app = express();
 if (env.TRUST_PROXY) app.set("trust proxy", Number(env.TRUST_PROXY) || env.TRUST_PROXY);
+else if (ON_VERCEL) app.set("trust proxy", true); // real visitor IPs for rate limiting
 app.disable("x-powered-by");
 app.use(express.json({ limit: "32kb" }));
 app.use((req, res, next) => {
@@ -143,5 +150,13 @@ app.post("/api/chat", async (req, res) => {
   }
 });
 
-if (process.env.NODE_ENV !== "test") app.listen(PORT, () => console.log(`DogeGuide running on http://localhost:${PORT}`));
+// Last-resort error handler: answer with JSON instead of crashing the function.
+app.use((err, req, res, next) => {
+  console.error("Unhandled error:", err?.message);
+  if (res.headersSent) return res.end();
+  res.status(err?.status === 400 ? 400 : 500).json({ error: "Something went wrong. Please try again." });
+});
+
+// Vercel imports the default export and runs it as a function; everywhere else we listen on a port.
+if (!ON_VERCEL && env.NODE_ENV !== "test") app.listen(PORT, () => console.log(`DogeGuide running on http://localhost:${PORT}`));
 export default app;
